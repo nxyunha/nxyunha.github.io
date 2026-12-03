@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>갤러그</title>
+<style>
+  html,body{margin:0;height:100%;background:#05060f;color:#fff;font-family:system-ui,sans-serif;overflow:hidden}
+  body{display:flex;flex-direction:column;align-items:center;justify-content:center}
+  canvas{background:#000;border:2px solid #223;max-height:80vh;max-width:100vw;aspect-ratio:3/4;touch-action:none}
+  #pad{display:none;gap:12px;margin-top:10px}
+  #pad button{width:84px;height:56px;font-size:24px;border-radius:12px;border:0;background:#1d2340;color:#fff;touch-action:none}
+  @media (pointer:coarse){#pad{display:flex}}
+  #help{font-size:13px;opacity:.6;margin-top:6px}
+</style>
+</head>
+<body>
+<canvas id="c" width="480" height="640"></canvas>
+<div id="pad"><button id="bl">◀</button><button id="bf">🔫</button><button id="br">▶</button></div>
+<div id="help">← → / A D 이동 · Space 발사 · Enter 시작</div>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d'),W=480,H=640;
+let state='title',score=0,hi=0,lives=3,level=1,frame=0,diveTimer=0,flash=0;
+const keys={};let player,bullets,ebullets,enemies,parts,stars=[];
+for(let i=0;i<80;i++)stars.push({x:Math.random()*W,y:Math.random()*H,s:Math.random()*2+.5});
+
+function start(){score=0;lives=3;level=1;player={x:W/2,y:H-50,cd:0,inv:0};bullets=[];ebullets=[];parts=[];initWave();state='play'}
+function initWave(){
+  enemies=[];diveTimer=120;
+  for(let r=0;r<5;r++)for(let c=0;c<8;c++)
+    enemies.push({hx:60+c*52,hy:70+r*38,x:c%2?-30:W+30,y:-30,type:r==0?2:r<3?1:0,st:'enter',t:-(r*8+c)*5,sx:0,ph:0});
+}
+function boom(x,y,col){for(let i=0;i<14;i++){const a=Math.random()*6.28,s=Math.random()*3+1;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:30,col})}}
+
+function update(){
+  frame++;
+  stars.forEach(s=>{s.y+=s.s;if(s.y>H){s.y=0;s.x=Math.random()*W}});
+  if(state!=='play')return;
+  const p=player;
+  if(keys.ArrowLeft||keys.a||keys.A)p.x-=5;
+  if(keys.ArrowRight||keys.d||keys.D)p.x+=5;
+  p.x=Math.max(20,Math.min(W-20,p.x));
+  if(p.cd>0)p.cd--;
+  if(p.inv>0)p.inv--;
+  if((keys[' ']||keys.fire)&&p.cd==0&&bullets.length<3){bullets.push({x:p.x,y:p.y-18});p.cd=10}
+  bullets.forEach(b=>b.y-=10);bullets=bullets.filter(b=>b.y>-10);
+  ebullets.forEach(b=>{b.x+=b.vx;b.y+=b.vy});ebullets=ebullets.filter(b=>b.y<H+10&&b.x>-10&&b.x<W+10);
+
+  const fx=Math.sin(frame/60)*30;
+  diveTimer--;
+  const formed=enemies.filter(e=>e.st==='form');
+  if(diveTimer<=0&&formed.length){
+    const n=Math.min(1+Math.floor(level/2),3);
+    for(let i=0;i<n;i++){const e=formed[Math.floor(Math.random()*formed.length)];e.st='dive';e.sx=e.x;e.ph=Math.random()*6;e.dir=Math.random()<.5?-1:1}
+    diveTimer=Math.max(40,110-level*8);
+  }
+  enemies.forEach(e=>{
+    const hx=e.hx+fx;
+    if(e.st==='enter'){
+      e.t++;if(e.t<0)return;
+      e.x+=(hx-e.x)*.06;e.y+=(e.hy-e.y)*.06;
+      if(Math.abs(e.x-hx)<2&&Math.abs(e.y-e.hy)<2)e.st='form';
+    }else if(e.st==='form'){e.x=hx;e.y=e.hy+Math.sin(frame/30+e.hx)*2}
+    else if(e.st==='dive'){
+      e.y+=2.5+level*.25;
+      e.sx+=(p.x-e.sx)*.008;
+      e.x=e.sx+Math.sin(e.y/45+e.ph)*70*e.dir;
+      if(Math.random()<.008+level*.001&&e.y<H-200){
+        const a=Math.atan2(p.y-e.y,p.x-e.x);ebullets.push({x:e.x,y:e.y,vx:Math.cos(a)*3.2,vy:Math.sin(a)*3.2});
+      }
+      if(e.y>H+20){e.y=-20;e.st='return'}
+    }else if(e.st==='return'){
+      const dx=hx-e.x,dy=e.hy-e.y,d=Math.hypot(dx,dy);
+      if(d<4)e.st='form';else{e.x+=dx/d*4;e.y+=dy/d*4}
+    }
+  });
+  // bullet hits
+  bullets.forEach(b=>{
+    enemies.forEach(e=>{
+      if(!b.dead&&!e.dead&&Math.abs(b.x-e.x)<16&&Math.abs(b.y-e.y)<14){
+        b.dead=e.dead=true;
+        score+=(50+e.type*50)*(e.st==='dive'?2:1);
+        boom(e.x,e.y,['#4af','#fa4','#f4a'][e.type]);
+      }
+    });
+  });
+  bullets=bullets.filter(b=>!b.dead);enemies=enemies.filter(e=>!e.dead);
+  // player hits
+  if(p.inv==0){
+    let hit=ebullets.some(b=>Math.abs(b.x-p.x)<12&&Math.abs(b.y-p.y)<14)||
+            enemies.some(e=>e.st!=='enter'&&Math.abs(e.x-p.x)<22&&Math.abs(e.y-p.y)<20);
+    if(hit){
+      boom(p.x,p.y,'#fff');ebullets=[];lives--;p.inv=120;flash=10;p.x=W/2;
+      if(lives<=0){state='over';hi=Math.max(hi,score)}
+    }
+  }
+  parts.forEach(q=>{q.x+=q.vx;q.y+=q.vy;q.l--});parts=parts.filter(q=>q.l>0);
+  if(!enemies.length){level++;initWave()}
+}
+
+function ship(x,y){
+  ctx.fillStyle='#ddd';ctx.beginPath();ctx.moveTo(x,y-18);ctx.lineTo(x+14,y+12);ctx.lineTo(x+5,y+8);ctx.lineTo(x-5,y+8);ctx.lineTo(x-14,y+12);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#e33';ctx.fillRect(x-14,y+4,5,10);ctx.fillRect(x+9,y+4,5,10);
+  ctx.fillStyle='#4af';ctx.fillRect(x-2,y-8,4,10);
+}
+function heart(x,y,s){
+  ctx.fillStyle='#ff3b5c';ctx.beginPath();
+  ctx.moveTo(x,y+s*.8);
+  ctx.bezierCurveTo(x-s*1.4,y-s*.1,x-s*.7,y-s*1.1,x,y-s*.4);
+  ctx.bezierCurveTo(x+s*.7,y-s*1.1,x+s*1.4,y-s*.1,x,y+s*.8);
+  ctx.fill();
+}
+function enemy(e){
+  const cols=['#4af','#fa4','#f4a'][e.type],w=Math.sin(frame/8)*3;
+  ctx.fillStyle=cols;
+  ctx.fillRect(e.x-8,e.y-8,16,14);
+  ctx.fillRect(e.x-15,e.y-6+w,7,8);ctx.fillRect(e.x+8,e.y-6+w,7,8);
+  ctx.fillStyle='#fff';ctx.fillRect(e.x-5,e.y-4,3,3);ctx.fillRect(e.x+2,e.y-4,3,3);
+  ctx.fillStyle='#000';ctx.fillRect(e.x-4,e.y-3,1,2);ctx.fillRect(e.x+3,e.y-3,1,2);
+  ctx.fillStyle=cols;ctx.fillRect(e.x-4,e.y+6,3,4);ctx.fillRect(e.x+1,e.y+6,3,4);
+}
+function text(t,x,y,sz,col,al){ctx.fillStyle=col||'#fff';ctx.font='bold '+sz+'px monospace';ctx.textAlign=al||'center';ctx.fillText(t,x,y)}
+
+function draw(){
+  ctx.fillStyle=flash>0?'#300':'#000';ctx.fillRect(0,0,W,H);if(flash>0)flash--;
+  stars.forEach(s=>{ctx.fillStyle='rgba(255,255,255,'+(s.s/3)+')';ctx.fillRect(s.x,s.y,s.s,s.s)});
+  if(state==='title'){
+    text('GALAGA',W/2,240,56,'#4af');
+    text('Enter / Space / 터치로 시작',W/2,320,18,'#fff');
+    text('HI-SCORE '+hi,W/2,370,16,'#fa4');
+    return;
+  }
+  if(state==='rules'){
+    ctx.fillStyle='rgba(20,30,60,.9)';ctx.fillRect(30,100,420,460);
+    ctx.strokeStyle='#4af';ctx.lineWidth=2;ctx.strokeRect(30,100,420,460);
+    text('게임 방법',W/2,150,30,'#fff');
+    text('[ 조작 ]',50,195,18,'#4af','left');
+    text('← → / A D : 좌우 이동',50,222,16,'#fff','left');
+    text('Space : 발사 (모바일은 아래 버튼)',50,246,16,'#fff','left');
+    text('[ 목표 ]',50,288,18,'#4af','left');
+    text('적을 모두 격추하면 다음 스테이지!',50,315,16,'#fff','left');
+    text('돌진하는 적을 맞추면 점수 2배',50,339,16,'#fff','left');
+    text('[ 점수 ]',50,381,18,'#4af','left');
+    [[90,0,'50점'],[220,1,'100점'],[350,2,'150점']].forEach(([x,t,s])=>{
+      enemy({x:x,y:415,type:t});text(s,x+22,420,16,'#ff4','left');
+    });
+    text('[ 목숨 ]',50,462,18,'#4af','left');
+    for(let i=0;i<3;i++)heart(62+i*30,492,12);
+    text('적의 총알이나 몸통에 닿으면 하트가 1개 줄어요.',50,528,14,'#fff','left');
+    text('하트가 모두 사라지면 게임 오버!',50,548,14,'#fff','left');
+    if(frame%60<40)text('Enter / Space / 터치로 게임 시작',W/2,600,18,'#ff4');
+    return;
+  }
+  enemies.forEach(enemy);
+  ctx.fillStyle='#ff4';bullets.forEach(b=>ctx.fillRect(b.x-2,b.y-8,4,12));
+  ctx.fillStyle='#f55';ebullets.forEach(b=>{ctx.beginPath();ctx.arc(b.x,b.y,4,0,6.28);ctx.fill()});
+  parts.forEach(q=>{ctx.globalAlpha=q.l/30;ctx.fillStyle=q.col;ctx.fillRect(q.x,q.y,3,3)});ctx.globalAlpha=1;
+  if(state==='play'&&(player.inv==0||frame%6<3))ship(player.x,player.y);
+  text('SCORE '+score,10,22,16,'#fff','left');
+  text('HI '+Math.max(hi,score),W/2,22,16,'#fa4');
+  text('STAGE '+level,W-10,22,16,'#4af','right');
+  for(let i=0;i<lives;i++)heart(26+i*30,H-22,12);
+  if(state==='over'){
+    text('GAME OVER',W/2,280,44,'#f55');
+    text('SCORE '+score,W/2,325,22,'#fff');
+    text('Enter / 터치로 다시 시작',W/2,370,16,'#aaa');
+  }
+}
+function loop(){update();draw();requestAnimationFrame(loop)}
+loop();
+
+addEventListener('keydown',e=>{
+  keys[e.key]=true;
+  if([' ','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();
+  if((e.key==='Enter'||e.key===' ')&&!e.repeat)advance();
+});
+addEventListener('keyup',e=>keys[e.key]=false);
+function advance(){
+  if(state==='title')state='rules';
+  else if(state==='rules'||state==='over')start();
+}
+cv.addEventListener('pointerdown',advance);
+[['bl','ArrowLeft'],['br','ArrowRight'],['bf','fire']].forEach(([id,k])=>{
+  const b=document.getElementById(id);
+  b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true;advance()});
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false));
+});
+</script>
+</body>
+</html>
