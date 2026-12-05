@@ -485,6 +485,7 @@
 
     /* 응원하기 버튼: PLAY GAME(채운 버튼)과 달리 외곽선 스타일로 구분 */
     .cheer-button {
+      position: relative;
       display: inline-flex;
       align-items: center;
       gap: 7px;
@@ -542,17 +543,28 @@
       color: #5e6880;
     }
 
-    /* 응원 완료 안내(스크린리더 겸용, 짧게 노출) */
+    /* 응원 완료 토스트: 버튼 위에 떠오르며 레이아웃을 밀지 않도록 절대 위치 */
     .cheer-feedback {
-      font-size: 12px;
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 6px);
+      transform: translate(-50%, 4px);
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #ff4d67;
+      color: #fff;
+      font-size: 11px;
       font-weight: bold;
-      color: #ff4d67;
+      white-space: nowrap;
+      pointer-events: none;
       opacity: 0;
-      transition: opacity 0.2s ease;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 2;
     }
 
     .cheer-feedback.show {
       opacity: 1;
+      transform: translate(-50%, 0);
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -561,6 +573,12 @@
       }
       .cheer-button:hover {
         transform: none;
+      }
+      .cheer-feedback {
+        transition: opacity 0.25s ease;
+      }
+      .cheer-feedback.show {
+        transform: translate(-50%, 0);
       }
     }
 
@@ -1188,8 +1206,8 @@
               <span class="cheer-heart" aria-hidden="true">♥</span>
               <span>응원하기</span>
               <span class="cheer-count" data-cheer-count>…</span>
+              <span class="cheer-feedback" role="status" aria-live="polite"></span>
             </button>
-            <span class="cheer-feedback" role="status" aria-live="polite"></span>
           </div>
         </article>
 
@@ -1207,8 +1225,8 @@
               <span class="cheer-heart" aria-hidden="true">♥</span>
               <span>응원하기</span>
               <span class="cheer-count" data-cheer-count>…</span>
+              <span class="cheer-feedback" role="status" aria-live="polite"></span>
             </button>
-            <span class="cheer-feedback" role="status" aria-live="polite"></span>
           </div>
         </article>
       </div>
@@ -1439,10 +1457,10 @@
       void btn.offsetWidth;
       btn.classList.add("cheered");
       if (fb) {
-        fb.textContent = "응원 완료!";
+        fb.textContent = "+1 ♥";
         fb.classList.add("show");
         clearTimeout(fb._t);
-        fb._t = setTimeout(() => fb.classList.remove("show"), 1600);
+        fb._t = setTimeout(() => fb.classList.remove("show"), 1400);
       }
     }
 
@@ -1481,7 +1499,7 @@
               ? btn.parentElement.querySelector(".cheer-feedback")
               : null;
             if (fb) {
-              fb.textContent = "잠시 후 다시 시도해 주세요.";
+              fb.textContent = "실패";
               fb.classList.add("show");
               clearTimeout(fb._t);
               fb._t = setTimeout(() => fb.classList.remove("show"), 2000);
