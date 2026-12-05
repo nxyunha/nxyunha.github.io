@@ -473,10 +473,95 @@
 
     .work-actions {
       margin-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
     }
 
     .work-actions .button {
       margin-top: 0;
+    }
+
+    /* 응원하기 버튼: PLAY GAME(채운 버튼)과 달리 외곽선 스타일로 구분 */
+    .cheer-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 11px 18px;
+      border: 1px solid #d8def0;
+      border-radius: 7px;
+      background: transparent;
+      color: #39456a;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: border-color 0.2s ease, color 0.2s ease,
+        background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .cheer-button:hover {
+      border-color: #ff6b81;
+      color: #ff6b81;
+      transform: translateY(-2px);
+    }
+
+    .cheer-button:focus-visible {
+      outline: 3px solid #91a8ff;
+      outline-offset: 3px;
+    }
+
+    .cheer-button:disabled {
+      cursor: default;
+      opacity: 0.7;
+      transform: none;
+    }
+
+    .cheer-heart {
+      font-size: 14px;
+      line-height: 1;
+      transition: transform 0.25s ease;
+    }
+
+    /* 눌렀을 때 하트가 통통 튀는 피드백 */
+    .cheer-button.cheered .cheer-heart {
+      color: #ff4d67;
+      animation: cheer-pop 0.45s ease;
+    }
+
+    @keyframes cheer-pop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.5); }
+      100% { transform: scale(1); }
+    }
+
+    .cheer-count {
+      font-size: 13px;
+      font-weight: bold;
+      color: #5e6880;
+    }
+
+    /* 응원 완료 안내(스크린리더 겸용, 짧게 노출) */
+    .cheer-feedback {
+      font-size: 12px;
+      font-weight: bold;
+      color: #ff4d67;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .cheer-feedback.show {
+      opacity: 1;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .cheer-button.cheered .cheer-heart {
+        animation: none;
+      }
+      .cheer-button:hover {
+        transform: none;
+      }
     }
 
     /* 목표 */
@@ -811,6 +896,20 @@
       color: #a7b0c6;
     }
 
+    html[data-theme="dark"] .cheer-button {
+      border-color: #39425e;
+      color: #c4ccdf;
+    }
+
+    html[data-theme="dark"] .cheer-button:hover {
+      border-color: #ff6b81;
+      color: #ff8a9b;
+    }
+
+    html[data-theme="dark"] .cheer-count {
+      color: #a7b0c6;
+    }
+
     /* 목표 박스 */
     html[data-theme="dark"] .goal-box {
       background: linear-gradient(125deg, #11182c, #22386a);
@@ -1085,6 +1184,12 @@
             <a class="button" href="games/galaga.html" target="_blank" rel="noopener noreferrer">
               PLAY GAME ▶
             </a>
+            <button type="button" class="cheer-button" data-project="galaga" aria-label="GALAGA SHOOTING GAME 응원하기">
+              <span class="cheer-heart" aria-hidden="true">♥</span>
+              <span>응원하기</span>
+              <span class="cheer-count" data-cheer-count>…</span>
+            </button>
+            <span class="cheer-feedback" role="status" aria-live="polite"></span>
           </div>
         </article>
 
@@ -1098,6 +1203,12 @@
             <a class="button" href="games/runner.html" target="_blank" rel="noopener noreferrer">
               PLAY GAME ▶
             </a>
+            <button type="button" class="cheer-button" data-project="runner" aria-label="RUNNER GAME 응원하기">
+              <span class="cheer-heart" aria-hidden="true">♥</span>
+              <span>응원하기</span>
+              <span class="cheer-count" data-cheer-count>…</span>
+            </button>
+            <span class="cheer-feedback" role="status" aria-live="polite"></span>
           </div>
         </article>
       </div>
@@ -1303,6 +1414,82 @@
           const panel = card.querySelector(".interest-panel");
           panel.style.maxHeight = panel.scrollHeight + "px";
         }
+      });
+    });
+  })();
+
+  // 내 작업: 프로젝트 응원하기 (서버 함수 /api/cheers 경유 Supabase, 모든 방문자 공유)
+  (function () {
+    const buttons = Array.from(document.querySelectorAll(".cheer-button"));
+    if (!buttons.length) return;
+
+    // 숫자를 천 단위 구분 없이 그대로 표시(응원 수는 보통 작음)
+    function setCount(btn, value) {
+      const el = btn.querySelector("[data-cheer-count]");
+      if (el) el.textContent = typeof value === "number" ? String(value) : "–";
+    }
+
+    // 짧은 완료 피드백 노출(하트 애니메이션 + 텍스트)
+    function showFeedback(btn) {
+      const fb = btn.parentElement
+        ? btn.parentElement.querySelector(".cheer-feedback")
+        : null;
+      btn.classList.remove("cheered");
+      // reflow 를 강제해 애니메이션을 매번 다시 재생
+      void btn.offsetWidth;
+      btn.classList.add("cheered");
+      if (fb) {
+        fb.textContent = "응원 완료!";
+        fb.classList.add("show");
+        clearTimeout(fb._t);
+        fb._t = setTimeout(() => fb.classList.remove("show"), 1600);
+      }
+    }
+
+    // 최초 응원 수 조회: 실패해도 페이지의 다른 기능에는 영향 없음
+    fetch("/api/cheers")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        const counts = (data && data.counts) || {};
+        buttons.forEach((btn) => {
+          const p = btn.dataset.project;
+          setCount(btn, typeof counts[p] === "number" ? counts[p] : 0);
+        });
+      })
+      .catch(() => {
+        buttons.forEach((btn) => setCount(btn, 0));
+      });
+
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const project = btn.dataset.project;
+        if (!project || btn.disabled) return;
+        // 중복 전송 방지: 응답이 올 때까지 잠깐 비활성화
+        btn.disabled = true;
+        fetch("/api/cheers", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ project }),
+        })
+          .then((r) => (r.ok ? r.json() : Promise.reject()))
+          .then((data) => {
+            if (data && typeof data.count === "number") setCount(btn, data.count);
+            showFeedback(btn);
+          })
+          .catch(() => {
+            const fb = btn.parentElement
+              ? btn.parentElement.querySelector(".cheer-feedback")
+              : null;
+            if (fb) {
+              fb.textContent = "잠시 후 다시 시도해 주세요.";
+              fb.classList.add("show");
+              clearTimeout(fb._t);
+              fb._t = setTimeout(() => fb.classList.remove("show"), 2000);
+            }
+          })
+          .finally(() => {
+            btn.disabled = false;
+          });
       });
     });
   })();
