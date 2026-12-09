@@ -436,15 +436,46 @@
     /* 내 작업 (프로젝트/작업물) */
     .work-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      /* 넓은 화면: 2열 */
+      grid-template-columns: repeat(2, 1fr);
       gap: 20px;
       margin-top: 35px;
       align-items: start;
     }
 
+    /* 좁은 화면(640px 이하): 1열로 쌓기 */
+    @media (max-width: 640px) {
+      .work-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
     .work-card {
       display: flex;
       flex-direction: column;
+      /* 카드 위쪽 모서리에 맞춰 미리보기 이미지가 둥글게 잘리도록 */
+      overflow: hidden;
+    }
+
+    /* 작업 카드 상단 게임 미리보기 이미지 링크 (카드 맨 위, 모서리까지 꽉 차게) */
+    .work-thumb-link {
+      display: block;
+      /* 카드 내부 패딩(27px)을 상쇄해 이미지를 카드 가장자리까지 확장 */
+      margin: -27px -27px 20px;
+      /* 이미지 파일이 없어도 비어 보이지 않도록 카드 배경색을 깔아 둠 */
+      background: #f7f9fd;
+    }
+
+    /* 16:9 비율, 카드 너비에 맞춤, 늘어남 방지 */
+    .work-thumb {
+      display: block;
+      width: 100%;
+      /* HTML의 height="720" 속성을 덮어써 aspect-ratio가 높이를 결정하게 함 */
+      height: auto;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      /* 이미지 로딩 전/실패 시의 바탕색 */
+      background: #f7f9fd;
     }
 
     .work-category {
@@ -1062,6 +1093,11 @@
       color: #a7b0c6;
     }
 
+    html[data-theme="dark"] .work-thumb-link,
+    html[data-theme="dark"] .work-thumb {
+      background: #161d31;
+    }
+
     html[data-theme="dark"] .cheer-button {
       border-color: #39425e;
       color: #c4ccdf;
@@ -1344,6 +1380,9 @@
       <!-- 작업 카드 목록: 새 프로젝트는 이 .work-grid 안에 .work-card 를 하나 더 추가하면 됩니다. -->
       <div class="work-grid">
         <article class="card work-card reveal">
+          <a class="work-thumb-link" href="games/galaga.html" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
+            <img class="work-thumb" src="images/work/galaga-preview.png" alt="갤러그 슈팅 게임 플레이 화면" width="1280" height="720" loading="lazy" decoding="async">
+          </a>
           <span class="work-category">PERSONAL PROJECT</span>
           <h3>GALAGA SHOOTING GAME</h3>
           <p>
@@ -1363,6 +1402,9 @@
         </article>
 
         <article class="card work-card reveal">
+          <a class="work-thumb-link" href="games/runner.html" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
+            <img class="work-thumb" src="images/work/runner-preview.png" alt="러너 게임 플레이 화면" width="1280" height="720" loading="lazy" decoding="async">
+          </a>
           <span class="work-category">PERSONAL PROJECT</span>
           <h3>RUNNER GAME</h3>
           <p>
