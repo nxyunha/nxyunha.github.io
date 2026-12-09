@@ -18,6 +18,12 @@
   to = "/.netlify/functions/cheers"
   status = 200
 
+# 오늘의 투표 조회·투표용 서버 함수 경로.
+[[redirects]]
+  from = "/api/poll"
+  to = "/.netlify/functions/poll"
+  status = 200
+
 # 참고: 서버 전용 키(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)는
 # 이 파일이나 공개 코드에 적지 않고 Netlify 대시보드의
 # Environment variables 에 등록한다. 브라우저에는 키가 노출되지 않는다.

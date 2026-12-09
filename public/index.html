@@ -613,6 +613,152 @@
       }
     }
 
+    /* ===== 오늘의 투표 (Daily Poll) ===== */
+    .poll {
+      max-width: 620px;
+      margin: 35px 0 0;
+      padding: 28px;
+      border: 1px solid #e6eaf2;
+      border-radius: 14px;
+      background: #f7f9fd;
+    }
+
+    .poll-question {
+      font-size: 17px;
+      font-weight: bold;
+      margin-bottom: 18px;
+      color: #202b42;
+    }
+
+    /* 투표 전: 선택지 버튼 목록 */
+    .poll-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .poll-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 14px 16px;
+      border: 1px solid #d8def0;
+      border-radius: 9px;
+      background: #ffffff;
+      color: #39456a;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: bold;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.2s ease, color 0.2s ease,
+        background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .poll-option:hover {
+      border-color: #5575ef;
+      color: #5575ef;
+      transform: translateY(-2px);
+    }
+
+    .poll-option:focus-visible {
+      outline: 3px solid #91a8ff;
+      outline-offset: 2px;
+    }
+
+    .poll-option:disabled {
+      cursor: default;
+      opacity: 0.7;
+      transform: none;
+    }
+
+    .poll-option .poll-opt-sub {
+      color: #8a93ab;
+      font-weight: normal;
+      font-size: 12px;
+    }
+
+    /* 투표 후: 결과 막대그래프 */
+    .poll-results {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .poll-result-row {
+      font-size: 13px;
+    }
+
+    .poll-result-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+    }
+
+    .poll-result-label {
+      font-weight: bold;
+      color: #39456a;
+    }
+
+    .poll-result-label .poll-opt-sub {
+      color: #8a93ab;
+      font-weight: normal;
+      font-size: 11px;
+      margin-left: 4px;
+    }
+
+    .poll-result-val {
+      color: #5e6880;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .poll-bar-track {
+      height: 12px;
+      border-radius: 999px;
+      background: #e3e8f1;
+      overflow: hidden;
+    }
+
+    .poll-bar-fill {
+      height: 100%;
+      width: 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #5575ef, #7892ff);
+      transition: width 0.6s ease;
+    }
+
+    /* 가장 많이 득표한 선택지 강조 */
+    .poll-result-row.poll-top .poll-result-label {
+      color: #5575ef;
+    }
+
+    .poll-total {
+      margin-top: 4px;
+      font-size: 12px;
+      color: #8a93ab;
+    }
+
+    .poll-status {
+      margin-top: 12px;
+      font-size: 13px;
+      min-height: 1.2em;
+    }
+
+    .poll-status.err {
+      color: #d14343;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .poll-option:hover {
+        transform: none;
+      }
+      .poll-bar-fill {
+        transition: none;
+      }
+    }
+
     /* 목표 */
     .goal-box {
       padding: 40px;
@@ -1189,6 +1335,53 @@
       color: #ff8a8a;
     }
 
+    /* 오늘의 투표 (다크) */
+    html[data-theme="dark"] .poll {
+      background: #161d31;
+      border-color: #27304a;
+    }
+
+    html[data-theme="dark"] .poll-question {
+      color: #e5e9f2;
+    }
+
+    html[data-theme="dark"] .poll-option {
+      background: #0f1526;
+      border-color: #39425e;
+      color: #c4ccdf;
+    }
+
+    html[data-theme="dark"] .poll-option:hover {
+      border-color: #8ba3ff;
+      color: #8ba3ff;
+    }
+
+    html[data-theme="dark"] .poll-result-label {
+      color: #c4ccdf;
+    }
+
+    html[data-theme="dark"] .poll-result-row.poll-top .poll-result-label {
+      color: #8ba3ff;
+    }
+
+    html[data-theme="dark"] .poll-result-val,
+    html[data-theme="dark"] .poll-total,
+    html[data-theme="dark"] .poll-status {
+      color: #a7b0c6;
+    }
+
+    html[data-theme="dark"] .poll-bar-track {
+      background: #27304a;
+    }
+
+    html[data-theme="dark"] .poll-bar-fill {
+      background: linear-gradient(90deg, #5575ef, #8ba3ff);
+    }
+
+    html[data-theme="dark"] .poll-status.err {
+      color: #ff8a8a;
+    }
+
     /* reveal 등장 효과는 유지(투명도/위치만 다룸) */
   </style>
 </head>
@@ -1206,6 +1399,7 @@
       <a href="#work">내 작업</a>
       <a href="#goal">목표</a>
       <a href="#guestbook">방명록</a>
+      <a href="#poll">투표</a>
       <a href="#contact">마무리</a>
       <button type="button" id="theme-toggle" class="theme-toggle"
         aria-label="테마 전환" title="테마 전환">
@@ -1488,10 +1682,49 @@
     </div>
   </section>
 
+  <!-- 오늘의 투표 -->
+  <section id="poll">
+    <div class="container">
+      <div class="section-label">06 / DAILY POLL</div>
+      <h2>오늘의 투표</h2>
+      <p class="section-desc">
+        가볍게 한 표 남겨 주세요. 투표하면 바로 결과를 볼 수 있습니다. (한 번만 투표할 수 있어요)
+      </p>
+
+      <!-- 투표 영역: JS가 투표 전(선택지) / 투표 후(결과)를 전환한다 -->
+      <div class="poll reveal" id="poll-box" data-poll
+           data-labels='{"intro":"개인 소개","interests":"관심 분야","work":"내 작업","guestbook":"방명록"}'
+           data-subs='{"intro":"INTRODUCTION","interests":"MY INTERESTS","work":"MY WORK","guestbook":"GUESTBOOK"}'>
+        <p class="poll-question">홈페이지에서 가장 마음에 드는 부분은?</p>
+
+        <!-- 투표 전: 선택지 버튼 (JS가 채움) -->
+        <div class="poll-options" id="poll-options" role="group" aria-label="투표 선택지">
+          <button type="button" class="poll-option" data-option="intro">
+            <span>개인 소개</span><span class="poll-opt-sub">INTRODUCTION</span>
+          </button>
+          <button type="button" class="poll-option" data-option="interests">
+            <span>관심 분야</span><span class="poll-opt-sub">MY INTERESTS</span>
+          </button>
+          <button type="button" class="poll-option" data-option="work">
+            <span>내 작업</span><span class="poll-opt-sub">MY WORK</span>
+          </button>
+          <button type="button" class="poll-option" data-option="guestbook">
+            <span>방명록</span><span class="poll-opt-sub">GUESTBOOK</span>
+          </button>
+        </div>
+
+        <!-- 투표 후: 결과 막대그래프 (JS가 채움) -->
+        <div class="poll-results" id="poll-results" hidden></div>
+
+        <p class="poll-status" id="poll-status" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
   <!-- 마무리 -->
   <section class="contact" id="contact">
     <div class="container reveal">
-      <div class="section-label">06 / THANK YOU</div>
+      <div class="section-label">07 / THANK YOU</div>
       <h2>제 홈페이지를 방문해 주셔서 감사합니다.</h2>
       <p class="section-desc">
         앞으로도 다양한 경험을 통해 배우고 성장하는 모습을 만들어 가겠습니다.
@@ -1902,6 +2135,131 @@
 
   // 최초 로딩
   loadEntries();
+</script>
+
+<!-- 오늘의 투표: 브라우저는 Netlify 서버 함수(/api/poll)만 호출한다. -->
+<script>
+  (function () {
+    const box = document.getElementById("poll-box");
+    if (!box) return;
+
+    const API = "/api/poll";
+    const STORE_KEY = "dailyPollVoted"; // 이미 투표했는지 표시(브라우저 기준 1회)
+    const optionsEl = document.getElementById("poll-options");
+    const resultsEl = document.getElementById("poll-results");
+    const statusEl = document.getElementById("poll-status");
+    const buttons = Array.from(optionsEl.querySelectorAll(".poll-option"));
+
+    // 라벨(한글/영문) 데이터 — HTML data 속성에서 읽음
+    let labels = {};
+    let subs = {};
+    try { labels = JSON.parse(box.dataset.labels || "{}"); } catch (e) {}
+    try { subs = JSON.parse(box.dataset.subs || "{}"); } catch (e) {}
+    const ORDER = ["intro", "interests", "work", "guestbook"];
+
+    function setStatus(msg, isErr) {
+      statusEl.textContent = msg || "";
+      statusEl.classList.toggle("err", !!isErr);
+    }
+
+    // 결과(막대그래프)로 전환해 그린다
+    function showResults(counts) {
+      const total = ORDER.reduce((s, k) => s + (counts[k] || 0), 0);
+      const max = Math.max(0, ...ORDER.map((k) => counts[k] || 0));
+
+      // HTML 태그 없이 안전하게 DOM 으로 구성
+      resultsEl.textContent = "";
+      ORDER.forEach((k) => {
+        const n = counts[k] || 0;
+        const pct = total > 0 ? Math.round((n / total) * 100) : 0;
+
+        const row = document.createElement("div");
+        row.className = "poll-result-row" + (n === max && max > 0 ? " poll-top" : "");
+
+        const head = document.createElement("div");
+        head.className = "poll-result-head";
+        const label = document.createElement("span");
+        label.className = "poll-result-label";
+        label.textContent = labels[k] || k;
+        const sub = document.createElement("span");
+        sub.className = "poll-opt-sub";
+        sub.textContent = subs[k] || "";
+        label.appendChild(sub);
+        const val = document.createElement("span");
+        val.className = "poll-result-val";
+        val.textContent = n + "표 · " + pct + "%";
+        head.appendChild(label);
+        head.appendChild(val);
+
+        const track = document.createElement("div");
+        track.className = "poll-bar-track";
+        const fill = document.createElement("div");
+        fill.className = "poll-bar-fill";
+        track.appendChild(fill);
+
+        row.appendChild(head);
+        row.appendChild(track);
+        resultsEl.appendChild(row);
+
+        // 막대는 다음 프레임에 늘려 애니메이션 적용
+        requestAnimationFrame(() => { fill.style.width = pct + "%"; });
+      });
+
+      const totalLine = document.createElement("p");
+      totalLine.className = "poll-total";
+      totalLine.textContent = "전체 " + total + "표";
+      resultsEl.appendChild(totalLine);
+
+      optionsEl.hidden = true;
+      resultsEl.hidden = false;
+    }
+
+    function hasVoted() {
+      try { return localStorage.getItem(STORE_KEY) === "1"; } catch (e) { return false; }
+    }
+    function markVoted() {
+      try { localStorage.setItem(STORE_KEY, "1"); } catch (e) {}
+    }
+
+    // 최초: 현재 결과 조회. 이미 투표한 사람은 바로 결과를, 아니면 선택지를 보여줌.
+    fetch(API)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        const counts = (data && data.counts) || {};
+        if (hasVoted()) {
+          showResults(counts);
+        }
+      })
+      .catch(() => {
+        if (hasVoted()) setStatus("결과를 불러오지 못했습니다.", true);
+      });
+
+    // 선택지 클릭 → 투표
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (hasVoted()) return;
+        const option = btn.dataset.option;
+        if (!option) return;
+        buttons.forEach((b) => (b.disabled = true));
+        setStatus("투표 중…");
+        fetch(API, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ option }),
+        })
+          .then((r) => (r.ok ? r.json() : Promise.reject()))
+          .then((data) => {
+            markVoted();
+            setStatus("투표해 주셔서 감사합니다!");
+            showResults((data && data.counts) || {});
+          })
+          .catch(() => {
+            buttons.forEach((b) => (b.disabled = false));
+            setStatus("투표하지 못했습니다. 잠시 후 다시 시도해 주세요.", true);
+          });
+      });
+    });
+  })();
 </script>
 
 </body>
