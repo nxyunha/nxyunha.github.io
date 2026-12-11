@@ -36,6 +36,13 @@
       } catch (e) {
         document.documentElement.setAttribute("data-fontscale", "normal");
       }
+      try {
+        var lang = localStorage.getItem("lang");
+        if (lang !== "en") lang = "ko";
+        document.documentElement.setAttribute("lang", lang);
+      } catch (e) {
+        document.documentElement.setAttribute("lang", "ko");
+      }
     })();
   </script>
 
@@ -1459,6 +1466,44 @@
     /* 상단 메뉴 링크 */
     .nav-links a { font-size: calc(13px * var(--fs)); }
 
+    /* 언어 전환 버튼 그룹 (KR / EN) */
+    .lang-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border: 1px solid #d8def0;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: #39456a;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: bold;
+      font-size: 12px;
+      line-height: 1;
+      padding: 5px 8px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .lang-btn:hover { color: #5575ef; }
+    .lang-btn:focus-visible { outline: 3px solid #91a8ff; outline-offset: 2px; }
+    .lang-btn.active { background: #5575ef; color: #fff; }
+
+    html[data-theme="dark"] .lang-control { border-color: #39425e; }
+    html[data-theme="dark"] .lang-btn { color: #c4ccdf; }
+    html[data-theme="dark"] .lang-btn:hover { color: #8ba3ff; }
+    html[data-theme="dark"] .lang-btn.active { background: #5575ef; color: #fff; }
+
+    @media (max-width: 700px) {
+      .lang-btn { padding: 4px 6px; font-size: 11px; }
+    }
+
     /* 글자 크기 조절 버튼 그룹 */
     .fontsize-control {
       display: inline-flex;
@@ -1542,23 +1587,33 @@
   <nav class="container">
     <a href="#home" class="logo">ABOUT<span>ME.</span></a>
     <div class="nav-links">
-      <a href="#about">소개</a>
-      <a href="#interests">관심 분야</a>
-      <a href="#work">내 작업</a>
-      <a href="#goal">목표</a>
-      <a href="#guestbook">방명록</a>
-      <a href="#poll">투표</a>
-      <a href="#contact">마무리</a>
-      <div class="fontsize-control" role="group" aria-label="글자 크기 조절">
+      <a href="#about" data-i18n="nav.about">소개</a>
+      <a href="#interests" data-i18n="nav.interests">관심 분야</a>
+      <a href="#work" data-i18n="nav.work">내 작업</a>
+      <a href="#goal" data-i18n="nav.goal">목표</a>
+      <a href="#guestbook" data-i18n="nav.guestbook">방명록</a>
+      <a href="#poll" data-i18n="nav.poll">투표</a>
+      <a href="#contact" data-i18n="nav.contact">마무리</a>
+      <div class="lang-control" role="group" aria-label="언어 선택 / Language">
+        <button type="button" class="lang-btn" data-lang="ko"
+          aria-label="한국어" title="한국어">KR</button>
+        <button type="button" class="lang-btn" data-lang="en"
+          aria-label="English" title="English">EN</button>
+      </div>
+      <div class="fontsize-control" role="group" aria-label="글자 크기 조절" data-i18n-aria="aria.fontsize">
         <button type="button" class="fontsize-btn" data-fs="small"
-          aria-label="글자 작게" title="글자 작게">A-</button>
+          aria-label="글자 작게" title="글자 작게"
+          data-i18n-aria="aria.fontsizeSmall" data-i18n-title="aria.fontsizeSmall">A-</button>
         <button type="button" class="fontsize-btn" data-fs="normal"
-          aria-label="글자 기본 크기" title="글자 기본 크기">A</button>
+          aria-label="글자 기본 크기" title="글자 기본 크기"
+          data-i18n-aria="aria.fontsizeNormal" data-i18n-title="aria.fontsizeNormal">A</button>
         <button type="button" class="fontsize-btn" data-fs="large"
-          aria-label="글자 크게" title="글자 크게">A+</button>
+          aria-label="글자 크게" title="글자 크게"
+          data-i18n-aria="aria.fontsizeLarge" data-i18n-title="aria.fontsizeLarge">A+</button>
       </div>
       <button type="button" id="theme-toggle" class="theme-toggle"
-        aria-label="테마 전환" title="테마 전환">
+        aria-label="테마 전환" title="테마 전환"
+        data-i18n-aria="aria.theme" data-i18n-title="aria.theme">
         <span class="icon-sun" aria-hidden="true">☀</span>
         <span class="icon-moon" aria-hidden="true">☾</span>
       </button>
@@ -1573,16 +1628,17 @@
     <div class="container hero-grid">
       <div>
         <div class="eyebrow">KOOKMIN UNIVERSITY · STUDENT</div>
-        <h1 id="hero-typing" aria-label="안녕하세요. 노윤하입니다.">
-          <span class="type-line" data-text="안녕하세요."></span><br>
-          <span class="type-line type-name" data-text="노윤하입니다."></span><span class="type-cursor" aria-hidden="true">|</span>
+        <h1 id="hero-typing" aria-label="안녕하세요. 노윤하입니다."
+            data-i18n-aria="hero.ariaTitle">
+          <span class="type-line" data-text="안녕하세요." data-i18n-typing="hero.line1"></span><br>
+          <span class="type-line type-name" data-text="노윤하입니다." data-i18n-typing="hero.line2"></span><span class="type-cursor" aria-hidden="true">|</span>
         </h1>
-        <p>
+        <p data-i18n="hero.desc">
           국민대학교 경영정보학과에 재학 중인 노윤하입니다.
           경영과 정보기술이 만나는 지점에 관심을 가지고,
           새로운 것을 배우며 성장하고 있습니다.
         </p>
-        <a href="#about" class="button">ABOUT ME ↓</a>
+        <a href="#about" class="button" data-i18n="hero.cta">ABOUT ME ↓</a>
       </div>
 
       <div class="profile-art" aria-hidden="true">
@@ -1595,13 +1651,13 @@
   <section id="about">
     <div class="container about-grid">
       <div class="about-text reveal">
-        <div class="section-label">01 / INTRODUCTION</div>
-        <h2>경영과 기술을 함께<br>배워 나가는 학생</h2>
-        <p>
+        <div class="section-label" data-i18n="about.label">01 / INTRODUCTION</div>
+        <h2 data-i18n-html="about.heading">경영과 기술을 함께<br>배워 나가는 학생</h2>
+        <p data-i18n="about.p1">
           저는 국민대학교 경영정보학과에서 공부하며
           기업의 경영 활동과 정보기술이 어떻게 연결되는지 알아가고 있습니다.
         </p>
-        <p>
+        <p data-i18n="about.p2">
           대학 생활을 통해 다양한 경험을 쌓고,
           전공 지식을 실제 문제 해결에 활용할 수 있는 역량을
           키워 나가는 것이 저의 목표입니다.
@@ -1610,24 +1666,24 @@
 
       <div class="info-card reveal">
         <div class="info-row">
-          <span>소속</span>
-          <span>국민대학교</span>
+          <span data-i18n="about.infoAffiliationLabel">소속</span>
+          <span data-i18n="about.infoAffiliation">국민대학교</span>
         </div>
         <div class="info-row">
-          <span>전공</span>
-          <span><a href="https://biz.kookmin.ac.kr/undergraduate/info/intro" target="_blank" rel="noopener noreferrer">경영정보학과</a></span>
+          <span data-i18n="about.infoMajorLabel">전공</span>
+          <span><a href="https://biz.kookmin.ac.kr/undergraduate/info/intro" target="_blank" rel="noopener noreferrer" data-i18n="about.infoMajor">경영정보학과</a></span>
         </div>
         <div class="info-row">
-          <span>관심 분야</span>
-          <span>경영 · IT · 데이터</span>
+          <span data-i18n="about.infoInterestLabel">관심 분야</span>
+          <span data-i18n="about.infoInterest">경영 · IT · 데이터</span>
         </div>
         <div class="info-row">
-          <span>중요한 가치</span>
-          <span>배움 · 도전 · 성장</span>
+          <span data-i18n="about.infoValueLabel">중요한 가치</span>
+          <span data-i18n="about.infoValue">배움 · 도전 · 성장</span>
         </div>
         <div class="info-row">
-          <span>현재의 목표</span>
-          <span>전공 역량과 경험 쌓기</span>
+          <span data-i18n="about.infoGoalLabel">현재의 목표</span>
+          <span data-i18n="about.infoGoal">전공 역량과 경험 쌓기</span>
         </div>
       </div>
     </div>
@@ -1636,9 +1692,9 @@
   <!-- 관심 분야 -->
   <section class="gray" id="interests">
     <div class="container">
-      <div class="section-label">02 / MY INTERESTS</div>
-      <h2>관심을 가지고 있는 분야</h2>
-      <p class="section-desc">
+      <div class="section-label" data-i18n="interests.label">02 / MY INTERESTS</div>
+      <h2 data-i18n="interests.heading">관심을 가지고 있는 분야</h2>
+      <p class="section-desc" data-i18n="interests.desc">
         경영정보학과의 특성을 바탕으로 경영과 IT를 연결하는 다양한 분야를 탐색합니다.
       </p>
 
@@ -1647,13 +1703,13 @@
           <button type="button" class="interest-head" aria-expanded="false" aria-controls="interest-panel-1">
             <span class="card-icon" aria-hidden="true">&#128187;</span>
             <span class="interest-title">
-              <h3>소프트웨어 개발</h3>
-              <span class="interest-summary">웹사이트와 애플리케이션의 구조를 이해하고, 직접 구현하며 사용자 중심의 서비스를 만드는 분야입니다.</span>
+              <h3 data-i18n="interests.c1Title">소프트웨어 개발</h3>
+              <span class="interest-summary" data-i18n="interests.c1Summary">웹사이트와 애플리케이션의 구조를 이해하고, 직접 구현하며 사용자 중심의 서비스를 만드는 분야입니다.</span>
             </span>
             <span class="interest-chevron" aria-hidden="true">⌄</span>
           </button>
           <div class="interest-panel" id="interest-panel-1" role="region" hidden>
-            <p>
+            <p data-i18n="interests.c1Detail">
               HTML, CSS, JavaScript 등을 활용한 웹 개발과 소프트웨어의 설계 및 구현 과정에 관심이 있습니다.
               단순히 기능을 작동시키는 것에서 나아가 사용자가 편리하게 이용할 수 있는 인터페이스를 설계하고,
               실제 문제를 해결하는 서비스를 만드는 방법을 탐구하고 있습니다.
@@ -1665,13 +1721,13 @@
           <button type="button" class="interest-head" aria-expanded="false" aria-controls="interest-panel-2">
             <span class="card-icon" aria-hidden="true">🗄️</span>
             <span class="interest-title">
-              <h3>데이터 분석 및 데이터베이스</h3>
-              <span class="interest-summary">데이터를 체계적으로 관리하고 분석하여 의미 있는 정보와 의사결정의 근거를 도출하는 분야입니다.</span>
+              <h3 data-i18n="interests.c2Title">데이터 분석 및 데이터베이스</h3>
+              <span class="interest-summary" data-i18n="interests.c2Summary">데이터를 체계적으로 관리하고 분석하여 의미 있는 정보와 의사결정의 근거를 도출하는 분야입니다.</span>
             </span>
             <span class="interest-chevron" aria-hidden="true">⌄</span>
           </button>
           <div class="interest-panel" id="interest-panel-2" role="region" hidden>
-            <p>
+            <p data-i18n="interests.c2Detail">
               데이터베이스를 활용해 데이터를 효율적으로 저장하고 관리하는 방법과, 수집된 데이터를 분석하여
               유용한 정보를 얻는 과정에 관심이 있습니다. SQL을 통한 데이터 관리와 데이터 분석 기법을 학습하고,
               데이터에 기반한 합리적인 의사결정이 이루어지는 과정을 이해하고자 합니다.
@@ -1683,13 +1739,13 @@
           <button type="button" class="interest-head" aria-expanded="false" aria-controls="interest-panel-3">
             <span class="card-icon" aria-hidden="true">🤖</span>
             <span class="interest-title">
-              <h3>인공지능</h3>
-              <span class="interest-summary">인공지능 기술을 활용해 데이터를 학습하고 다양한 문제를 해결하는 분야입니다.</span>
+              <h3 data-i18n="interests.c3Title">인공지능</h3>
+              <span class="interest-summary" data-i18n="interests.c3Summary">인공지능 기술을 활용해 데이터를 학습하고 다양한 문제를 해결하는 분야입니다.</span>
             </span>
             <span class="interest-chevron" aria-hidden="true">⌄</span>
           </button>
           <div class="interest-panel" id="interest-panel-3" role="region" hidden>
-            <p>
+            <p data-i18n="interests.c3Detail">
               머신러닝과 딥러닝, 생성형 AI 등 인공지능 기술의 원리와 활용 방법에 관심이 있습니다.
               특히 인공지능이 데이터를 바탕으로 패턴을 학습하고 예측 및 판단을 수행하는 과정에 주목하고 있습니다.
               이러한 기술을 실제 서비스와 비즈니스 환경에 적용하여 새로운 가치를 창출하는 방법을 탐구하고 있습니다.
@@ -1701,13 +1757,13 @@
           <button type="button" class="interest-head" aria-expanded="false" aria-controls="interest-panel-4">
             <span class="card-icon" aria-hidden="true">📈</span>
             <span class="interest-title">
-              <h3>정보시스템과 경영</h3>
-              <span class="interest-summary">IT 기술을 경영 환경에 접목하여 기업의 업무 효율성과 의사결정 능력을 높이는 분야입니다.</span>
+              <h3 data-i18n="interests.c4Title">정보시스템과 경영</h3>
+              <span class="interest-summary" data-i18n="interests.c4Summary">IT 기술을 경영 환경에 접목하여 기업의 업무 효율성과 의사결정 능력을 높이는 분야입니다.</span>
             </span>
             <span class="interest-chevron" aria-hidden="true">⌄</span>
           </button>
           <div class="interest-panel" id="interest-panel-4" role="region" hidden>
-            <p>
+            <p data-i18n="interests.c4Detail">
               기업에서 활용하는 정보시스템과 디지털 기술이 조직의 업무 방식과 경영 활동에 미치는 영향에 관심이 있습니다.
               특히 ERP, BI와 같은 정보시스템을 통해 기업의 데이터를 통합하고 업무 프로세스를 효율적으로 관리하는 방법을 탐구하고 있습니다.
               IT 기술이 실제 비즈니스 문제를 해결하고 기업의 경쟁력을 높이는 데 어떻게 활용되는지 알아가고자 합니다.
@@ -1721,9 +1777,9 @@
   <!-- 내 작업 -->
   <section id="work">
     <div class="container">
-      <div class="section-label">03 / MY WORK</div>
-      <h2>내 작업</h2>
-      <p class="section-desc">
+      <div class="section-label" data-i18n="work.label">03 / MY WORK</div>
+      <h2 data-i18n="work.heading">내 작업</h2>
+      <p class="section-desc" data-i18n="work.desc">
         직접 기획하고 제작한 작업들을 소개합니다.
       </p>
 
@@ -1731,20 +1787,20 @@
       <div class="work-grid">
         <article class="card work-card reveal">
           <a class="work-thumb-link" href="games/galaga.html" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
-            <img class="work-thumb" src="images/work/galaga-preview.png" alt="갤러그 슈팅 게임 플레이 화면" width="1280" height="720" loading="lazy" decoding="async">
+            <img class="work-thumb" src="images/work/galaga-preview.png" alt="갤러그 슈팅 게임 플레이 화면" data-i18n-alt="work.galagaAlt" width="1280" height="720" loading="lazy" decoding="async">
           </a>
           <span class="work-category">PERSONAL PROJECT</span>
           <h3>GALAGA SHOOTING GAME</h3>
-          <p>
+          <p data-i18n="work.galagaDesc">
             HTML, CSS, JavaScript를 활용해 제작한 갤러그 스타일의 슈팅 게임
           </p>
           <div class="work-actions">
-            <a class="button" href="games/galaga.html" target="_blank" rel="noopener noreferrer">
+            <a class="button" href="games/galaga.html" target="_blank" rel="noopener noreferrer" data-i18n="work.play">
               PLAY GAME ▶
             </a>
-            <button type="button" class="cheer-button" data-project="galaga" aria-label="GALAGA SHOOTING GAME 응원하기">
+            <button type="button" class="cheer-button" data-project="galaga" aria-label="GALAGA SHOOTING GAME 응원하기" data-i18n-aria="work.cheerAriaGalaga">
               <span class="cheer-heart" aria-hidden="true">♥</span>
-              <span>응원하기</span>
+              <span data-i18n="work.cheer">응원하기</span>
               <span class="cheer-count" data-cheer-count>…</span>
               <span class="cheer-feedback" role="status" aria-live="polite"></span>
             </button>
@@ -1753,20 +1809,20 @@
 
         <article class="card work-card reveal">
           <a class="work-thumb-link" href="games/runner.html" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
-            <img class="work-thumb" src="images/work/runner-preview.png" alt="러너 게임 플레이 화면" width="1280" height="720" loading="lazy" decoding="async">
+            <img class="work-thumb" src="images/work/runner-preview.png" alt="러너 게임 플레이 화면" data-i18n-alt="work.runnerAlt" width="1280" height="720" loading="lazy" decoding="async">
           </a>
           <span class="work-category">PERSONAL PROJECT</span>
           <h3>RUNNER GAME</h3>
-          <p>
+          <p data-i18n="work.runnerDesc">
             HTML, CSS, JavaScript를 활용해 제작한 러너 장르의 게임
           </p>
           <div class="work-actions">
-            <a class="button" href="games/runner.html" target="_blank" rel="noopener noreferrer">
+            <a class="button" href="games/runner.html" target="_blank" rel="noopener noreferrer" data-i18n="work.play">
               PLAY GAME ▶
             </a>
-            <button type="button" class="cheer-button" data-project="runner" aria-label="RUNNER GAME 응원하기">
+            <button type="button" class="cheer-button" data-project="runner" aria-label="RUNNER GAME 응원하기" data-i18n-aria="work.cheerAriaRunner">
               <span class="cheer-heart" aria-hidden="true">♥</span>
-              <span>응원하기</span>
+              <span data-i18n="work.cheer">응원하기</span>
               <span class="cheer-count" data-cheer-count>…</span>
               <span class="cheer-feedback" role="status" aria-live="polite"></span>
             </button>
@@ -1780,9 +1836,9 @@
   <section id="goal">
     <div class="container">
       <div class="goal-box reveal">
-        <div class="section-label">04 / MY GOAL</div>
-        <h2>배우고 경험하며 성장하기</h2>
-        <p>
+        <div class="section-label" data-i18n="goal.label">04 / MY GOAL</div>
+        <h2 data-i18n="goal.heading">배우고 경험하며 성장하기</h2>
+        <p data-i18n="goal.desc">
           대학 생활 동안 전공 공부에 충실하면서 다양한 활동과 프로젝트에
           도전하고 싶습니다. 경영학적 사고와 IT 역량을 함께 발전시켜
           문제를 분석하고 실질적인 해결책을 제안할 수 있는 사람으로
@@ -1801,9 +1857,9 @@
   <!-- 방명록 -->
   <section class="gray" id="guestbook">
     <div class="container">
-      <div class="section-label">05 / GUESTBOOK</div>
-      <h2>짧은 방명록</h2>
-      <p class="section-desc">
+      <div class="section-label" data-i18n="gb.label">05 / GUESTBOOK</div>
+      <h2 data-i18n="gb.heading">짧은 방명록</h2>
+      <p class="section-desc" data-i18n="gb.desc">
         짧은 응원이나 질문을 남겨 주세요. 별명과 한 줄 메시지를 남길 수 있습니다.
       </p>
 
@@ -1811,28 +1867,28 @@
         <!-- 입력 영역 -->
         <form class="gb-form reveal" id="gb-form" novalidate>
           <div class="gb-field">
-            <label for="gb-nick">별명 (2~12자)</label>
+            <label for="gb-nick" data-i18n="gb.nickLabel">별명 (2~12자)</label>
             <input type="text" id="gb-nick" name="nickname"
                    maxlength="12" autocomplete="off"
-                   placeholder="별명을 입력하세요">
+                   placeholder="별명을 입력하세요" data-i18n-placeholder="gb.nickPlaceholder">
           </div>
 
           <div class="gb-field">
-            <label for="gb-msg">메시지 (최대 100자)</label>
+            <label for="gb-msg" data-i18n="gb.msgLabel">메시지 (최대 100자)</label>
             <textarea id="gb-msg" name="message" rows="3"
                       maxlength="100"
-                      placeholder="한 줄 메시지를 남겨 주세요"></textarea>
+                      placeholder="한 줄 메시지를 남겨 주세요" data-i18n-placeholder="gb.msgPlaceholder"></textarea>
             <span class="gb-counter" id="gb-counter" aria-live="polite">0 / 100</span>
           </div>
 
-          <button type="submit" class="gb-submit" id="gb-submit">등록하기</button>
+          <button type="submit" class="gb-submit" id="gb-submit" data-i18n="gb.submit">등록하기</button>
 
           <p class="gb-status" id="gb-status" role="status" aria-live="polite"></p>
         </form>
 
         <!-- 결과 영역 -->
         <div class="gb-list reveal" id="gb-list" aria-live="polite">
-          <p class="gb-empty">메시지를 불러오는 중…</p>
+          <p class="gb-empty" data-i18n="gb.loading">메시지를 불러오는 중…</p>
         </div>
       </div>
     </div>
@@ -1841,31 +1897,32 @@
   <!-- 오늘의 투표 -->
   <section id="poll">
     <div class="container">
-      <div class="section-label">06 / DAILY POLL</div>
-      <h2>오늘의 투표</h2>
-      <p class="section-desc">
+      <div class="section-label" data-i18n="poll.label">06 / DAILY POLL</div>
+      <h2 data-i18n="poll.heading">오늘의 투표</h2>
+      <p class="section-desc" data-i18n="poll.desc">
         가볍게 한 표 남겨 주세요. 투표하면 바로 결과를 볼 수 있습니다. (한 번만 투표할 수 있어요)
       </p>
 
       <!-- 투표 영역: JS가 투표 전(선택지) / 투표 후(결과)를 전환한다 -->
       <div class="poll reveal" id="poll-box" data-poll
            data-labels='{"intro":"개인 소개","interests":"관심 분야","work":"내 작업","guestbook":"방명록"}'
+           data-labels-en='{"intro":"Introduction","interests":"My Interests","work":"My Work","guestbook":"Guestbook"}'
            data-subs='{"intro":"INTRODUCTION","interests":"MY INTERESTS","work":"MY WORK","guestbook":"GUESTBOOK"}'>
-        <p class="poll-question">홈페이지에서 가장 마음에 드는 부분은?</p>
+        <p class="poll-question" data-i18n="poll.question">홈페이지에서 가장 마음에 드는 부분은?</p>
 
         <!-- 투표 전: 선택지 버튼 (JS가 채움) -->
-        <div class="poll-options" id="poll-options" role="group" aria-label="투표 선택지">
+        <div class="poll-options" id="poll-options" role="group" aria-label="투표 선택지" data-i18n-aria="poll.optionsAria">
           <button type="button" class="poll-option" data-option="intro">
-            <span>개인 소개</span><span class="poll-opt-sub">INTRODUCTION</span>
+            <span data-i18n="poll.optIntro">개인 소개</span><span class="poll-opt-sub">INTRODUCTION</span>
           </button>
           <button type="button" class="poll-option" data-option="interests">
-            <span>관심 분야</span><span class="poll-opt-sub">MY INTERESTS</span>
+            <span data-i18n="poll.optInterests">관심 분야</span><span class="poll-opt-sub">MY INTERESTS</span>
           </button>
           <button type="button" class="poll-option" data-option="work">
-            <span>내 작업</span><span class="poll-opt-sub">MY WORK</span>
+            <span data-i18n="poll.optWork">내 작업</span><span class="poll-opt-sub">MY WORK</span>
           </button>
           <button type="button" class="poll-option" data-option="guestbook">
-            <span>방명록</span><span class="poll-opt-sub">GUESTBOOK</span>
+            <span data-i18n="poll.optGuestbook">방명록</span><span class="poll-opt-sub">GUESTBOOK</span>
           </button>
         </div>
 
@@ -1880,16 +1937,16 @@
   <!-- 마무리 -->
   <section class="contact" id="contact">
     <div class="container reveal">
-      <div class="section-label">07 / THANK YOU</div>
-      <h2>제 홈페이지를 방문해 주셔서 감사합니다.</h2>
-      <p class="section-desc">
+      <div class="section-label" data-i18n="contact.label">07 / THANK YOU</div>
+      <h2 data-i18n="contact.heading">제 홈페이지를 방문해 주셔서 감사합니다.</h2>
+      <p class="section-desc" data-i18n="contact.desc">
         앞으로도 다양한 경험을 통해 배우고 성장하는 모습을 만들어 가겠습니다.
         궁금한 점이 있다면 아래로 편하게 연락 주세요.
       </p>
 
       <div class="contact-links">
         <a class="contact-link" href="mailto:nxyunha@kookmin.ac.kr">
-          <span aria-hidden="true">✉️</span> 이메일
+          <span aria-hidden="true">✉️</span> <span data-i18n="contact.email">이메일</span>
         </a>
         <a class="contact-link" href="https://github.com/nxyunha" target="_blank" rel="noopener noreferrer">
           <span aria-hidden="true">🔗</span> GitHub
@@ -1897,7 +1954,7 @@
       </div>
 
       <div style="margin-top: 30px;">
-        <a href="#home" class="button">맨 위로 돌아가기 ↑</a>
+        <a href="#home" class="button" data-i18n="contact.top">맨 위로 돌아가기 ↑</a>
       </div>
     </div>
   </section>
@@ -1928,48 +1985,53 @@
     observer.observe(element);
   });
 
-  // 첫 화면 제목 타이핑 애니메이션 (새로고침 시 매번 처음부터 재생)
+  // 첫 화면 제목 타이핑 애니메이션 (새로고침/언어 변경 시 처음부터 재생)
   (function () {
     const hero = document.getElementById("hero-typing");
     if (!hero) return;
     const cursor = hero.querySelector(".type-cursor");
     const lines = Array.from(hero.querySelectorAll(".type-line"));
-    // 한글 등 유니코드를 코드포인트 단위로 분해해 한 글자씩 타이핑
-    const segments = lines.map((el) => ({
-      el,
-      chars: Array.from(el.dataset.text || ""),
-    }));
-    // 시작 전 내용 비우기
-    segments.forEach((seg) => { seg.el.textContent = ""; });
-    // 커서를 첫 줄 바로 뒤로 옮겨 시작 (줄마다 해당 줄 끝으로 따라오게 함)
-    if (cursor && segments[0]) {
-      segments[0].el.insertAdjacentElement("afterend", cursor);
-    }
-
     const STEP_MS = 150; // 글자당 약 0.15초
-    let line = 0, index = 0;
+    let timer = null;
 
-    function typeNext() {
-      if (line >= segments.length) {
-        hero.classList.add("typing-done"); // 완료 후 커서 깜빡임
-        return;
+    function play() {
+      if (timer) clearTimeout(timer);
+      hero.classList.remove("typing-done");
+      // 재생 시점의 data-text(언어 전환 시 i18n 이 갱신)를 다시 읽는다
+      const segments = lines.map((el) => ({
+        el,
+        chars: Array.from(el.dataset.text || ""),
+      }));
+      segments.forEach((seg) => { seg.el.textContent = ""; });
+      if (cursor && segments[0]) {
+        segments[0].el.insertAdjacentElement("afterend", cursor);
       }
-      const seg = segments[line];
-      if (index < seg.chars.length) {
-        seg.el.textContent += seg.chars[index];
-        index++;
-        setTimeout(typeNext, STEP_MS);
-      } else {
-        line++;
-        index = 0;
-        // 다음 줄로 넘어가면 커서도 그 줄 끝으로 이동
-        if (cursor && segments[line]) {
-          segments[line].el.insertAdjacentElement("afterend", cursor);
+      let line = 0, index = 0;
+      function typeNext() {
+        if (line >= segments.length) {
+          hero.classList.add("typing-done");
+          return;
         }
-        typeNext();
+        const seg = segments[line];
+        if (index < seg.chars.length) {
+          seg.el.textContent += seg.chars[index];
+          index++;
+          timer = setTimeout(typeNext, STEP_MS);
+        } else {
+          line++;
+          index = 0;
+          if (cursor && segments[line]) {
+            segments[line].el.insertAdjacentElement("afterend", cursor);
+          }
+          typeNext();
+        }
       }
+      timer = setTimeout(typeNext, STEP_MS);
     }
-    setTimeout(typeNext, STEP_MS);
+
+    // 언어 전환 시 i18n 이 호출할 수 있게 노출
+    window.__replayHeroTyping = play;
+    play();
   })();
 
   // 다크/라이트 테마 전환: 버튼 클릭 시 토글하고 localStorage 에 저장
@@ -2041,6 +2103,245 @@
     btns.forEach((b) => {
       b.addEventListener("click", () => apply(b.dataset.fs));
     });
+  })();
+
+  // ===== 다국어(한/영) 전환 =====
+  // 정적 요소: [data-i18n](텍스트), [data-i18n-html](HTML), [data-i18n-placeholder],
+  //           [data-i18n-aria](aria-label), [data-i18n-title], [data-i18n-alt], [data-i18n-typing]
+  // 동적 텍스트: window.__i18n.t(key) 로 방명록/투표 JS 가 참조.
+  (function () {
+    const DICT = {
+      ko: {
+        "nav.about": "소개", "nav.interests": "관심 분야", "nav.work": "내 작업",
+        "nav.goal": "목표", "nav.guestbook": "방명록", "nav.poll": "투표", "nav.contact": "마무리",
+        "aria.fontsize": "글자 크기 조절", "aria.fontsizeSmall": "글자 작게",
+        "aria.fontsizeNormal": "글자 기본 크기", "aria.fontsizeLarge": "글자 크게",
+        "aria.theme": "테마 전환",
+        "hero.ariaTitle": "안녕하세요. 노윤하입니다.",
+        "hero.line1": "안녕하세요.", "hero.line2": "노윤하입니다.",
+        "hero.desc": "국민대학교 경영정보학과에 재학 중인 노윤하입니다. 경영과 정보기술이 만나는 지점에 관심을 가지고, 새로운 것을 배우며 성장하고 있습니다.",
+        "hero.cta": "ABOUT ME ↓",
+        "about.label": "01 / INTRODUCTION",
+        "about.heading": "경영과 기술을 함께<br>배워 나가는 학생",
+        "about.p1": "저는 국민대학교 경영정보학과에서 공부하며 기업의 경영 활동과 정보기술이 어떻게 연결되는지 알아가고 있습니다.",
+        "about.p2": "대학 생활을 통해 다양한 경험을 쌓고, 전공 지식을 실제 문제 해결에 활용할 수 있는 역량을 키워 나가는 것이 저의 목표입니다.",
+        "about.infoAffiliationLabel": "소속", "about.infoAffiliation": "국민대학교",
+        "about.infoMajorLabel": "전공", "about.infoMajor": "경영정보학과",
+        "about.infoInterestLabel": "관심 분야", "about.infoInterest": "경영 · IT · 데이터",
+        "about.infoValueLabel": "중요한 가치", "about.infoValue": "배움 · 도전 · 성장",
+        "about.infoGoalLabel": "현재의 목표", "about.infoGoal": "전공 역량과 경험 쌓기",
+        "interests.label": "02 / MY INTERESTS", "interests.heading": "관심을 가지고 있는 분야",
+        "interests.desc": "경영정보학과의 특성을 바탕으로 경영과 IT를 연결하는 다양한 분야를 탐색합니다.",
+        "interests.c1Title": "소프트웨어 개발",
+        "interests.c1Summary": "웹사이트와 애플리케이션의 구조를 이해하고, 직접 구현하며 사용자 중심의 서비스를 만드는 분야입니다.",
+        "interests.c1Detail": "HTML, CSS, JavaScript 등을 활용한 웹 개발과 소프트웨어의 설계 및 구현 과정에 관심이 있습니다. 단순히 기능을 작동시키는 것에서 나아가 사용자가 편리하게 이용할 수 있는 인터페이스를 설계하고, 실제 문제를 해결하는 서비스를 만드는 방법을 탐구하고 있습니다.",
+        "interests.c2Title": "데이터 분석 및 데이터베이스",
+        "interests.c2Summary": "데이터를 체계적으로 관리하고 분석하여 의미 있는 정보와 의사결정의 근거를 도출하는 분야입니다.",
+        "interests.c2Detail": "데이터베이스를 활용해 데이터를 효율적으로 저장하고 관리하는 방법과, 수집된 데이터를 분석하여 유용한 정보를 얻는 과정에 관심이 있습니다. SQL을 통한 데이터 관리와 데이터 분석 기법을 학습하고, 데이터에 기반한 합리적인 의사결정이 이루어지는 과정을 이해하고자 합니다.",
+        "interests.c3Title": "인공지능",
+        "interests.c3Summary": "인공지능 기술을 활용해 데이터를 학습하고 다양한 문제를 해결하는 분야입니다.",
+        "interests.c3Detail": "머신러닝과 딥러닝, 생성형 AI 등 인공지능 기술의 원리와 활용 방법에 관심이 있습니다. 특히 인공지능이 데이터를 바탕으로 패턴을 학습하고 예측 및 판단을 수행하는 과정에 주목하고 있습니다. 이러한 기술을 실제 서비스와 비즈니스 환경에 적용하여 새로운 가치를 창출하는 방법을 탐구하고 있습니다.",
+        "interests.c4Title": "정보시스템과 경영",
+        "interests.c4Summary": "IT 기술을 경영 환경에 접목하여 기업의 업무 효율성과 의사결정 능력을 높이는 분야입니다.",
+        "interests.c4Detail": "기업에서 활용하는 정보시스템과 디지털 기술이 조직의 업무 방식과 경영 활동에 미치는 영향에 관심이 있습니다. 특히 ERP, BI와 같은 정보시스템을 통해 기업의 데이터를 통합하고 업무 프로세스를 효율적으로 관리하는 방법을 탐구하고 있습니다. IT 기술이 실제 비즈니스 문제를 해결하고 기업의 경쟁력을 높이는 데 어떻게 활용되는지 알아가고자 합니다.",
+        "work.label": "03 / MY WORK", "work.heading": "내 작업",
+        "work.desc": "직접 기획하고 제작한 작업들을 소개합니다.",
+        "work.galagaDesc": "HTML, CSS, JavaScript를 활용해 제작한 갤러그 스타일의 슈팅 게임",
+        "work.runnerDesc": "HTML, CSS, JavaScript를 활용해 제작한 러너 장르의 게임",
+        "work.play": "PLAY GAME ▶", "work.cheer": "응원하기",
+        "work.cheerAriaGalaga": "GALAGA SHOOTING GAME 응원하기",
+        "work.cheerAriaRunner": "RUNNER GAME 응원하기",
+        "work.galagaAlt": "갤러그 슈팅 게임 플레이 화면",
+        "work.runnerAlt": "러너 게임 플레이 화면",
+        "goal.label": "04 / MY GOAL", "goal.heading": "배우고 경험하며 성장하기",
+        "goal.desc": "대학 생활 동안 전공 공부에 충실하면서 다양한 활동과 프로젝트에 도전하고 싶습니다. 경영학적 사고와 IT 역량을 함께 발전시켜 문제를 분석하고 실질적인 해결책을 제안할 수 있는 사람으로 성장하는 것이 저의 목표입니다.",
+        "gb.label": "05 / GUESTBOOK", "gb.heading": "짧은 방명록",
+        "gb.desc": "짧은 응원이나 질문을 남겨 주세요. 별명과 한 줄 메시지를 남길 수 있습니다.",
+        "gb.nickLabel": "별명 (2~12자)", "gb.nickPlaceholder": "별명을 입력하세요",
+        "gb.msgLabel": "메시지 (최대 100자)", "gb.msgPlaceholder": "한 줄 메시지를 남겨 주세요",
+        "gb.submit": "등록하기", "gb.loading": "메시지를 불러오는 중…",
+        "gb.empty": "아직 남겨진 메시지가 없어요.",
+        "gb.loadError": "메시지를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.",
+        "gb.needBoth": "별명과 메시지를 모두 입력해 주세요.",
+        "gb.lengthError": "별명은 2~12자, 메시지는 100자 이내로 입력해 주세요.",
+        "gb.submitting": "등록 중…", "gb.submitError": "등록하지 못했어요. 잠시 후 다시 시도해 주세요.",
+        "gb.success": "등록되었습니다. 감사합니다!",
+        "poll.label": "06 / DAILY POLL", "poll.heading": "오늘의 투표",
+        "poll.desc": "가볍게 한 표 남겨 주세요. 투표하면 바로 결과를 볼 수 있습니다. (한 번만 투표할 수 있어요)",
+        "poll.question": "홈페이지에서 가장 마음에 드는 부분은?",
+        "poll.optionsAria": "투표 선택지",
+        "poll.optIntro": "개인 소개", "poll.optInterests": "관심 분야",
+        "poll.optWork": "내 작업", "poll.optGuestbook": "방명록",
+        "poll.voting": "투표 중…", "poll.thanks": "투표해 주셔서 감사합니다!",
+        "poll.error": "투표하지 못했습니다. 잠시 후 다시 시도해 주세요.",
+        "poll.loadError": "결과를 불러오지 못했습니다.",
+        "poll.votesUnit": "표", "poll.totalPrefix": "전체 ", "poll.totalSuffix": "표",
+        "contact.label": "07 / THANK YOU", "contact.heading": "제 홈페이지를 방문해 주셔서 감사합니다.",
+        "contact.desc": "앞으로도 다양한 경험을 통해 배우고 성장하는 모습을 만들어 가겠습니다. 궁금한 점이 있다면 아래로 편하게 연락 주세요.",
+        "contact.email": "이메일", "contact.top": "맨 위로 돌아가기 ↑"
+      },
+      en: {
+        "nav.about": "About", "nav.interests": "Interests", "nav.work": "My Work",
+        "nav.goal": "Goal", "nav.guestbook": "Guestbook", "nav.poll": "Poll", "nav.contact": "Contact",
+        "aria.fontsize": "Adjust font size", "aria.fontsizeSmall": "Smaller text",
+        "aria.fontsizeNormal": "Default text size", "aria.fontsizeLarge": "Larger text",
+        "aria.theme": "Toggle theme",
+        "hero.ariaTitle": "Hello. I'm Noh Yunha.",
+        "hero.line1": "Hello.", "hero.line2": "I'm Noh Yunha.",
+        "hero.desc": "I'm Noh Yunha, a student in Management Information Systems at Kookmin University. I'm interested in where business and information technology meet, and I keep learning and growing.",
+        "hero.cta": "ABOUT ME ↓",
+        "about.label": "01 / INTRODUCTION",
+        "about.heading": "A student learning<br>business and technology together",
+        "about.p1": "At Kookmin University's Management Information Systems department, I'm exploring how a company's business activities connect with information technology.",
+        "about.p2": "My goal is to gain diverse experiences throughout university and build the ability to apply what I learn to solving real problems.",
+        "about.infoAffiliationLabel": "Affiliation", "about.infoAffiliation": "Kookmin University",
+        "about.infoMajorLabel": "Major", "about.infoMajor": "Management Information Systems",
+        "about.infoInterestLabel": "Interests", "about.infoInterest": "Business · IT · Data",
+        "about.infoValueLabel": "Core values", "about.infoValue": "Learning · Challenge · Growth",
+        "about.infoGoalLabel": "Current goal", "about.infoGoal": "Building skills and experience",
+        "interests.label": "02 / MY INTERESTS", "interests.heading": "Fields I'm interested in",
+        "interests.desc": "Building on my MIS background, I explore various fields that connect business and IT.",
+        "interests.c1Title": "Software Development",
+        "interests.c1Summary": "Understanding how websites and applications are structured, building them myself, and creating user-focused services.",
+        "interests.c1Detail": "I'm interested in web development with HTML, CSS, and JavaScript, and in the process of designing and building software. Beyond just making features work, I explore how to design interfaces that are easy to use and build services that solve real problems.",
+        "interests.c2Title": "Data Analysis & Databases",
+        "interests.c2Summary": "Systematically managing and analyzing data to draw out meaningful information and a basis for decisions.",
+        "interests.c2Detail": "I'm interested in how to store and manage data efficiently with databases, and in the process of analyzing collected data to gain useful insights. I'm learning data management and analysis techniques with SQL, and want to understand how reasonable, data-driven decisions are made.",
+        "interests.c3Title": "Artificial Intelligence",
+        "interests.c3Summary": "Using AI to learn from data and solve a variety of problems.",
+        "interests.c3Detail": "I'm interested in the principles and applications of AI such as machine learning, deep learning, and generative AI. I pay particular attention to how AI learns patterns from data to make predictions and judgments, and I explore how to apply these technologies to real services and business to create new value.",
+        "interests.c4Title": "Information Systems & Business",
+        "interests.c4Summary": "Applying IT to business to improve a company's efficiency and decision-making.",
+        "interests.c4Detail": "I'm interested in how information systems and digital technology affect the way organizations work and manage their business. In particular, I explore how systems like ERP and BI integrate company data and manage work processes efficiently, and I want to learn how IT helps solve real business problems and strengthen competitiveness.",
+        "work.label": "03 / MY WORK", "work.heading": "My Work",
+        "work.desc": "A look at projects I planned and built myself.",
+        "work.galagaDesc": "A Galaga-style shooting game built with HTML, CSS, and JavaScript.",
+        "work.runnerDesc": "A runner-genre game built with HTML, CSS, and JavaScript.",
+        "work.play": "PLAY GAME ▶", "work.cheer": "Cheer",
+        "work.cheerAriaGalaga": "Cheer for GALAGA SHOOTING GAME",
+        "work.cheerAriaRunner": "Cheer for RUNNER GAME",
+        "work.galagaAlt": "Galaga shooting game gameplay screen",
+        "work.runnerAlt": "Runner game gameplay screen",
+        "goal.label": "04 / MY GOAL", "goal.heading": "Learning, experiencing, and growing",
+        "goal.desc": "During university I want to stay committed to my studies while taking on a variety of activities and projects. My goal is to develop both business thinking and IT skills, growing into someone who can analyze problems and propose practical solutions.",
+        "gb.label": "05 / GUESTBOOK", "gb.heading": "Short Guestbook",
+        "gb.desc": "Leave a short note or question. You can add a nickname and a one-line message.",
+        "gb.nickLabel": "Nickname (2–12 chars)", "gb.nickPlaceholder": "Enter a nickname",
+        "gb.msgLabel": "Message (up to 100 chars)", "gb.msgPlaceholder": "Leave a one-line message",
+        "gb.submit": "Submit", "gb.loading": "Loading messages…",
+        "gb.empty": "No messages yet.",
+        "gb.loadError": "Couldn't load messages. Please try again later.",
+        "gb.needBoth": "Please enter both a nickname and a message.",
+        "gb.lengthError": "Nickname must be 2–12 characters and message within 100 characters.",
+        "gb.submitting": "Submitting…", "gb.submitError": "Couldn't submit. Please try again later.",
+        "gb.success": "Submitted. Thank you!",
+        "poll.label": "06 / DAILY POLL", "poll.heading": "Daily Poll",
+        "poll.desc": "Cast a quick vote. You'll see the results right away. (You can vote only once.)",
+        "poll.question": "Which part of the site do you like most?",
+        "poll.optionsAria": "Poll options",
+        "poll.optIntro": "Introduction", "poll.optInterests": "My Interests",
+        "poll.optWork": "My Work", "poll.optGuestbook": "Guestbook",
+        "poll.voting": "Voting…", "poll.thanks": "Thanks for voting!",
+        "poll.error": "Couldn't submit your vote. Please try again later.",
+        "poll.loadError": "Couldn't load the results.",
+        "poll.votesUnit": " votes", "poll.totalPrefix": "Total ", "poll.totalSuffix": " votes",
+        "contact.label": "07 / THANK YOU", "contact.heading": "Thank you for visiting my homepage.",
+        "contact.desc": "I'll keep learning and growing through many experiences. If you have any questions, feel free to reach out below.",
+        "contact.email": "Email", "contact.top": "Back to top ↑"
+      }
+    };
+
+    const VALID = ["ko", "en"];
+    const root = document.documentElement;
+    const langBtns = Array.from(document.querySelectorAll(".lang-btn"));
+
+    function current() {
+      const v = root.getAttribute("lang");
+      return VALID.includes(v) ? v : "ko";
+    }
+
+    // 동적 텍스트용: 현재 언어 기준으로 키를 번역해 돌려줌(방명록/투표 JS가 사용)
+    function t(key) {
+      const lang = current();
+      return (DICT[lang] && DICT[lang][key]) || (DICT.ko[key]) || key;
+    }
+    window.__i18n = {
+      t: t,
+      lang: current,
+      // 언어가 바뀔 때 동적 UI(방명록 목록/투표 결과)를 다시 그리도록 콜백 등록
+      _subs: [],
+      onChange: function (fn) { if (typeof fn === "function") this._subs.push(fn); }
+    };
+
+    function applyStatic(lang) {
+      const d = DICT[lang] || DICT.ko;
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const k = el.getAttribute("data-i18n");
+        if (d[k] != null) el.textContent = d[k];
+      });
+      document.querySelectorAll("[data-i18n-html]").forEach((el) => {
+        const k = el.getAttribute("data-i18n-html");
+        if (d[k] != null) el.innerHTML = d[k];
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+        const k = el.getAttribute("data-i18n-placeholder");
+        if (d[k] != null) el.setAttribute("placeholder", d[k]);
+      });
+      document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
+        const k = el.getAttribute("data-i18n-aria");
+        if (d[k] != null) el.setAttribute("aria-label", d[k]);
+      });
+      document.querySelectorAll("[data-i18n-title]").forEach((el) => {
+        const k = el.getAttribute("data-i18n-title");
+        if (d[k] != null) el.setAttribute("title", d[k]);
+      });
+      document.querySelectorAll("[data-i18n-alt]").forEach((el) => {
+        const k = el.getAttribute("data-i18n-alt");
+        if (d[k] != null) el.setAttribute("alt", d[k]);
+      });
+      // 히어로 타이핑 문구: data-text 를 갱신(타이핑 재생은 아래에서 다시 트리거)
+      document.querySelectorAll("[data-i18n-typing]").forEach((el) => {
+        const k = el.getAttribute("data-i18n-typing");
+        if (d[k] != null) el.setAttribute("data-text", d[k]);
+      });
+    }
+
+    function markBtns(lang) {
+      langBtns.forEach((b) => {
+        const on = b.dataset.lang === lang;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    }
+
+    function apply(lang, isInit) {
+      if (!VALID.includes(lang)) lang = "ko";
+      root.setAttribute("lang", lang);
+      applyStatic(lang);   // data-text(히어로 타이핑 문구) 포함 정적 텍스트 갱신
+      markBtns(lang);
+      try { localStorage.setItem("lang", lang); } catch (e) {}
+      // 동적 UI 다시 그리기 알림 (초기 로드시엔 각 모듈이 스스로 로드하므로 생략)
+      if (!isInit) window.__i18n._subs.forEach((fn) => { try { fn(lang); } catch (e) {} });
+    }
+
+    // 히어로 타이핑을 현재 언어의 data-text 로 (다시) 재생시킨다.
+    // 히어로 스크립트가 i18n 보다 먼저 실행돼 원래(한글) 문구로 재생되므로,
+    // 초기 로드에서도 영어면 영어 data-text 로 바꾼 뒤 다시 재생해야 한다.
+    function replayHero() {
+      if (typeof window.__replayHeroTyping === "function") {
+        window.__replayHeroTyping();
+      }
+    }
+
+    // 초기 적용(= <head>에서 이미 lang 속성은 설정됨)
+    apply(current(), true);
+    // 초기 언어가 한국어가 아니면(영어), 히어로를 그 언어로 다시 타이핑
+    if (current() !== "ko") replayHero();
+
+    langBtns.forEach((b) => b.addEventListener("click", () => {
+      apply(b.dataset.lang, false);
+      replayHero();   // 버튼으로 바꿀 때도 히어로 다시 재생
+    }));
   })();
 
   // 관심 분야 카드: 클릭 시 상세 설명 펼치기/접기 (한 번에 하나만 열림)
@@ -2204,11 +2505,20 @@
     statusEl.className = "gb-status" + (type ? " " + type : "");
   }
 
-  // 작성 시각 포맷
+  // 번역 헬퍼 (i18n 로드 전에도 안전하게 동작)
+  function gt(key, ko) {
+    return (window.__i18n && window.__i18n.t) ? window.__i18n.t(key) : ko;
+  }
+  function gLang() {
+    return (window.__i18n && window.__i18n.lang) ? window.__i18n.lang() : "ko";
+  }
+
+  // 작성 시각 포맷 (현재 언어 로캘로)
   function formatTime(iso) {
     try {
       const d = new Date(iso);
-      return d.toLocaleString("ko-KR", {
+      const locale = gLang() === "en" ? "en-US" : "ko-KR";
+      return d.toLocaleString(locale, {
         year: "numeric", month: "2-digit", day: "2-digit",
         hour: "2-digit", minute: "2-digit"
       });
@@ -2245,13 +2555,17 @@
     return item;
   }
 
+  // 마지막으로 불러온 목록을 기억해 언어 전환 시 다시 그린다
+  let lastEntries = null;
+
   // 목록 렌더링
   function renderList(entries) {
+    lastEntries = entries || [];
     listEl.textContent = "";  // 기존 내용 비우기
     if (!entries || entries.length === 0) {
       const empty = document.createElement("p");
       empty.className = "gb-empty";
-      empty.textContent = "아직 남겨진 메시지가 없어요.";
+      empty.textContent = gt("gb.empty", "아직 남겨진 메시지가 없어요.");
       listEl.appendChild(empty);
       return;
     }
@@ -2266,12 +2580,20 @@
       const data = await res.json();
       renderList(data.entries || []);
     } catch (e) {
+      lastEntries = null;
       listEl.textContent = "";
       const p = document.createElement("p");
       p.className = "gb-empty";
-      p.textContent = "메시지를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.";
+      p.textContent = gt("gb.loadError", "메시지를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.");
       listEl.appendChild(p);
     }
+  }
+
+  // 언어가 바뀌면 이미 불러온 목록을 다시 그려 시각(로캘)·빈 문구를 갱신
+  if (window.__i18n && window.__i18n.onChange) {
+    window.__i18n.onChange(function () {
+      if (lastEntries !== null) renderList(lastEntries);
+    });
   }
 
   // 등록
@@ -2283,17 +2605,17 @@
 
     // 브라우저 1차 검사
     if (!nickname || !message) {
-      setStatus("별명과 메시지를 모두 입력해 주세요.", "err");
+      setStatus(gt("gb.needBoth", "별명과 메시지를 모두 입력해 주세요."), "err");
       return;
     }
     if (nickname.length < NICK_MIN || nickname.length > NICK_MAX ||
         message.length > MSG_MAX) {
-      setStatus("별명은 2~12자, 메시지는 100자 이내로 입력해 주세요.", "err");
+      setStatus(gt("gb.lengthError", "별명은 2~12자, 메시지는 100자 이내로 입력해 주세요."), "err");
       return;
     }
 
     submitBtn.disabled = true;
-    setStatus("등록 중…", "");
+    setStatus(gt("gb.submitting", "등록 중…"), "");
 
     try {
       // 서버 함수 POST /api/guestbook (서버가 길이를 다시 검증함)
@@ -2304,8 +2626,8 @@
       });
 
       if (!res.ok) {
-        // 서버가 보낸 안내 메시지가 있으면 사용
-        let msg = "등록하지 못했어요. 잠시 후 다시 시도해 주세요.";
+        // 서버가 보낸 안내 메시지가 있으면 사용(서버 메시지는 한국어)
+        let msg = gt("gb.submitError", "등록하지 못했어요. 잠시 후 다시 시도해 주세요.");
         try {
           const err = await res.json();
           if (err && err.error) msg = err.error;
@@ -2319,11 +2641,11 @@
       nickInput.value = "";
       msgInput.value = "";
       counter.textContent = "0 / " + MSG_MAX;
-      setStatus("등록되었습니다. 감사합니다!", "ok");
+      setStatus(gt("gb.success", "등록되었습니다. 감사합니다!"), "ok");
       await loadEntries();   // 등록 성공 후 목록 다시 불러오기
     } catch (e) {
       // 네트워크 오류 등 — 입력 내용 유지
-      setStatus("등록하지 못했어요. 잠시 후 다시 시도해 주세요.", "err");
+      setStatus(gt("gb.submitError", "등록하지 못했어요. 잠시 후 다시 시도해 주세요."), "err");
     } finally {
       submitBtn.disabled = false;
     }
@@ -2347,19 +2669,35 @@
     const buttons = Array.from(optionsEl.querySelectorAll(".poll-option"));
 
     // 라벨(한글/영문) 데이터 — HTML data 속성에서 읽음
-    let labels = {};
-    let subs = {};
-    try { labels = JSON.parse(box.dataset.labels || "{}"); } catch (e) {}
+    let labelsKo = {}, labelsEn = {}, subs = {};
+    try { labelsKo = JSON.parse(box.dataset.labels || "{}"); } catch (e) {}
+    try { labelsEn = JSON.parse(box.dataset.labelsEn || "{}"); } catch (e) {}
     try { subs = JSON.parse(box.dataset.subs || "{}"); } catch (e) {}
     const ORDER = ["intro", "interests", "work", "guestbook"];
+
+    // 번역 헬퍼
+    function pt(key, ko) {
+      return (window.__i18n && window.__i18n.t) ? window.__i18n.t(key) : ko;
+    }
+    function pLang() {
+      return (window.__i18n && window.__i18n.lang) ? window.__i18n.lang() : "ko";
+    }
+    function labelOf(k) {
+      const en = pLang() === "en";
+      return (en ? labelsEn[k] : labelsKo[k]) || labelsKo[k] || k;
+    }
 
     function setStatus(msg, isErr) {
       statusEl.textContent = msg || "";
       statusEl.classList.toggle("err", !!isErr);
     }
 
+    // 마지막 결과를 기억해 언어 전환 시 다시 그림
+    let lastCounts = null;
+
     // 결과(막대그래프)로 전환해 그린다
     function showResults(counts) {
+      lastCounts = counts;
       const total = ORDER.reduce((s, k) => s + (counts[k] || 0), 0);
       const max = Math.max(0, ...ORDER.map((k) => counts[k] || 0));
 
@@ -2376,14 +2714,14 @@
         head.className = "poll-result-head";
         const label = document.createElement("span");
         label.className = "poll-result-label";
-        label.textContent = labels[k] || k;
+        label.textContent = labelOf(k);
         const sub = document.createElement("span");
         sub.className = "poll-opt-sub";
         sub.textContent = subs[k] || "";
         label.appendChild(sub);
         const val = document.createElement("span");
         val.className = "poll-result-val";
-        val.textContent = n + "표 · " + pct + "%";
+        val.textContent = n + pt("poll.votesUnit", "표") + " · " + pct + "%";
         head.appendChild(label);
         head.appendChild(val);
 
@@ -2403,11 +2741,18 @@
 
       const totalLine = document.createElement("p");
       totalLine.className = "poll-total";
-      totalLine.textContent = "전체 " + total + "표";
+      totalLine.textContent = pt("poll.totalPrefix", "전체 ") + total + pt("poll.totalSuffix", "표");
       resultsEl.appendChild(totalLine);
 
       optionsEl.hidden = true;
       resultsEl.hidden = false;
+    }
+
+    // 언어 전환 시: 결과가 표시 중이면 라벨·단위를 새 언어로 다시 그림
+    if (window.__i18n && window.__i18n.onChange) {
+      window.__i18n.onChange(function () {
+        if (lastCounts !== null && !resultsEl.hidden) showResults(lastCounts);
+      });
     }
 
     function hasVoted() {
@@ -2427,7 +2772,7 @@
         }
       })
       .catch(() => {
-        if (hasVoted()) setStatus("결과를 불러오지 못했습니다.", true);
+        if (hasVoted()) setStatus(pt("poll.loadError", "결과를 불러오지 못했습니다."), true);
       });
 
     // 선택지 클릭 → 투표
@@ -2437,7 +2782,7 @@
         const option = btn.dataset.option;
         if (!option) return;
         buttons.forEach((b) => (b.disabled = true));
-        setStatus("투표 중…");
+        setStatus(pt("poll.voting", "투표 중…"));
         fetch(API, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -2446,12 +2791,12 @@
           .then((r) => (r.ok ? r.json() : Promise.reject()))
           .then((data) => {
             markVoted();
-            setStatus("투표해 주셔서 감사합니다!");
+            setStatus(pt("poll.thanks", "투표해 주셔서 감사합니다!"));
             showResults((data && data.counts) || {});
           })
           .catch(() => {
             buttons.forEach((b) => (b.disabled = false));
-            setStatus("투표하지 못했습니다. 잠시 후 다시 시도해 주세요.", true);
+            setStatus(pt("poll.error", "투표하지 못했습니다. 잠시 후 다시 시도해 주세요."), true);
           });
       });
     });
