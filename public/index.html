@@ -17,7 +17,7 @@
   <meta name="twitter:title" content="About Me | 노윤하">
   <meta name="twitter:description" content="국민대학교 경영정보학과에 재학 중인 노윤하의 개인 홈페이지입니다.">
 
-  <!-- 테마(다크/라이트) 즉시 적용: 화면 깜빡임(FOUC) 방지를 위해 <style>보다 먼저 실행 -->
+  <!-- 테마(다크/라이트) + 글자 크기 즉시 적용: 화면 깜빡임(FOUC) 방지를 위해 <style>보다 먼저 실행 -->
   <script>
     (function () {
       try {
@@ -28,6 +28,13 @@
         document.documentElement.setAttribute("data-theme", theme);
       } catch (e) {
         document.documentElement.setAttribute("data-theme", "light");
+      }
+      try {
+        var fs = localStorage.getItem("fontscale");
+        if (fs !== "small" && fs !== "large") fs = "normal";
+        document.documentElement.setAttribute("data-fontscale", fs);
+      } catch (e) {
+        document.documentElement.setAttribute("data-fontscale", "normal");
       }
     })();
   </script>
@@ -1384,6 +1391,145 @@
       color: #ff8a8a;
     }
 
+    /* =====================================================================
+       글자 크기 조절 (A- / A / A+)
+       - html[data-fontscale] 값(small/normal/large)에 따라 배율 변수 --fs 를 둔다.
+       - 주요 '텍스트' 요소의 font-size 에만 배율을 곱한다(calc). 레이아웃을 쥐는
+         네비 높이·버튼 padding·아이콘·캔버스 등은 건드리지 않아 레이아웃이 안 깨진다.
+       - 설정은 JS 가 localStorage(fontscale)에 저장해 재방문 시 유지한다.
+       ===================================================================== */
+    html { --fs: 1; }
+    html[data-fontscale="small"] { --fs: 0.9; }
+    html[data-fontscale="large"] { --fs: 1.15; }
+
+    /* 본문·소개 텍스트 */
+    .hero p,
+    .section-desc,
+    .about-text p,
+    .info-row,
+    .card p,
+    .interest-summary,
+    .interest-panel p,
+    .goal-box p,
+    .keywords span,
+    .work-card p,
+    .contact-link,
+    .gb-field label,
+    .gb-field input,
+    .gb-field textarea,
+    .gb-nick,
+    .gb-msg,
+    .poll-question,
+    .poll-option,
+    .poll-result-row,
+    .poll-total,
+    .poll-status {
+      font-size: calc(var(--base-fs, 1em) * var(--fs));
+    }
+
+    /* 위 그룹은 기존 px 값을 각자 유지하되 배율만 곱하도록 개별 base 를 지정 */
+    .hero p { --base-fs: 15px; }
+    .section-desc { --base-fs: 14px; }
+    .about-text p { --base-fs: 14px; }
+    .info-row { --base-fs: 13px; }
+    .card p { --base-fs: 13px; }
+    .interest-summary { --base-fs: 13px; }
+    .interest-panel p { --base-fs: 13px; }
+    .goal-box p { --base-fs: 14px; }
+    .keywords span { --base-fs: 12px; }
+    .work-card p { --base-fs: 13px; }
+    .contact-link { --base-fs: 13px; }
+    .gb-field label { --base-fs: 13px; }
+    .gb-field input,
+    .gb-field textarea { --base-fs: 14px; }
+    .gb-nick { --base-fs: 13px; }
+    .gb-msg { --base-fs: 14px; }
+    .poll-question { --base-fs: 17px; }
+    .poll-option { --base-fs: 14px; }
+    .poll-result-row { --base-fs: 13px; }
+    .poll-total { --base-fs: 12px; }
+    .poll-status { --base-fs: 13px; }
+
+    /* 제목 */
+    h1 { font-size: calc(clamp(38px, 5vw, 58px) * var(--fs)); }
+    h2 { font-size: calc(32px * var(--fs)); }
+    .card h3, .work-card h3 { font-size: calc(17px * var(--fs)); }
+    .interest-title h3 { font-size: calc(17px * var(--fs)); }
+
+    /* 상단 메뉴 링크 */
+    .nav-links a { font-size: calc(13px * var(--fs)); }
+
+    /* 글자 크기 조절 버튼 그룹 */
+    .fontsize-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border: 1px solid #d8def0;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .fontsize-btn {
+      border: none;
+      background: transparent;
+      color: #39456a;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: bold;
+      line-height: 1;
+      padding: 5px 8px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .fontsize-btn:hover {
+      color: #5575ef;
+    }
+
+    .fontsize-btn:focus-visible {
+      outline: 3px solid #91a8ff;
+      outline-offset: 2px;
+    }
+
+    /* 버튼별 글자 크기로 A- / A / A+ 를 직관적으로 표현 */
+    .fontsize-btn[data-fs="small"] { font-size: 11px; }
+    .fontsize-btn[data-fs="normal"] { font-size: 14px; }
+    .fontsize-btn[data-fs="large"] { font-size: 17px; }
+
+    /* 현재 선택된 크기 강조 */
+    .fontsize-btn.active {
+      background: #5575ef;
+      color: #fff;
+    }
+
+    html[data-theme="dark"] .fontsize-control {
+      border-color: #39425e;
+    }
+
+    html[data-theme="dark"] .fontsize-btn {
+      color: #c4ccdf;
+    }
+
+    html[data-theme="dark"] .fontsize-btn:hover {
+      color: #8ba3ff;
+    }
+
+    html[data-theme="dark"] .fontsize-btn.active {
+      background: #5575ef;
+      color: #fff;
+    }
+
+    /* 모바일: 버튼 그룹이 메뉴 줄과 자연스럽게 배치되도록 약간 축소 */
+    @media (max-width: 700px) {
+      .fontsize-btn {
+        padding: 4px 6px;
+      }
+      .fontsize-btn[data-fs="small"] { font-size: 10px; }
+      .fontsize-btn[data-fs="normal"] { font-size: 12px; }
+      .fontsize-btn[data-fs="large"] { font-size: 15px; }
+    }
+
     /* reveal 등장 효과는 유지(투명도/위치만 다룸) */
   </style>
 </head>
@@ -1403,6 +1549,14 @@
       <a href="#guestbook">방명록</a>
       <a href="#poll">투표</a>
       <a href="#contact">마무리</a>
+      <div class="fontsize-control" role="group" aria-label="글자 크기 조절">
+        <button type="button" class="fontsize-btn" data-fs="small"
+          aria-label="글자 작게" title="글자 작게">A-</button>
+        <button type="button" class="fontsize-btn" data-fs="normal"
+          aria-label="글자 기본 크기" title="글자 기본 크기">A</button>
+        <button type="button" class="fontsize-btn" data-fs="large"
+          aria-label="글자 크게" title="글자 크게">A+</button>
+      </div>
       <button type="button" id="theme-toggle" class="theme-toggle"
         aria-label="테마 전환" title="테마 전환">
         <span class="icon-sun" aria-hidden="true">☀</span>
@@ -1846,6 +2000,46 @@
       } catch (e) {
         /* localStorage 사용 불가 시 무시 */
       }
+    });
+  })();
+
+  // 글자 크기 조절: A- / A / A+ 버튼으로 html[data-fontscale] 변경 + localStorage 저장
+  (function () {
+    const btns = Array.from(document.querySelectorAll(".fontsize-btn"));
+    if (!btns.length) return;
+    const root = document.documentElement;
+    const VALID = ["small", "normal", "large"];
+
+    function current() {
+      const v = root.getAttribute("data-fontscale");
+      return VALID.includes(v) ? v : "normal";
+    }
+
+    // 현재 선택된 버튼에 active 표시(시각적 구분) + 스크린리더 상태 안내
+    function mark(scale) {
+      btns.forEach((b) => {
+        const on = b.dataset.fs === scale;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    }
+
+    function apply(scale) {
+      if (!VALID.includes(scale)) scale = "normal";
+      root.setAttribute("data-fontscale", scale);
+      mark(scale);
+      try {
+        localStorage.setItem("fontscale", scale);
+      } catch (e) {
+        /* localStorage 사용 불가 시 무시 */
+      }
+    }
+
+    // 초기 상태: <head> 인라인 스크립트가 이미 data-fontscale 를 설정해 둠
+    mark(current());
+
+    btns.forEach((b) => {
+      b.addEventListener("click", () => apply(b.dataset.fs));
     });
   })();
 
